@@ -11,6 +11,7 @@ import re
 import subprocess
 import json
 import time
+import unicodedata
 from pathlib import Path
 from datetime import datetime, timedelta
 
@@ -47,12 +48,44 @@ def list_recent_videos(channel_url: str, max_results: int = 15, retries: int = 2
     return []
 
 
+# OpenF1 meeting names vs. what YouTubers put in titles.
+RACE_ALIASES = {
+    "sao paulo": ["brazil", "brazilian", "interlagos"],
+    "mexico city": ["mexico", "mexican"],
+    "united states": ["usa", "us gp", "austin", "cota"],
+    "emilia romagna": ["imola"],
+    "great britain": ["british", "silverstone"],
+    "british": ["britain", "silverstone"],
+    "abu dhabi": ["yas marina"],
+    "saudi arabian": ["saudi", "jeddah"],
+    "saudi arabia": ["saudi", "jeddah"],
+    "las vegas": ["vegas"],
+    "netherlands": ["dutch", "zandvoort"],
+    "dutch": ["zandvoort", "netherlands"],
+    "spanish": ["spain", "barcelona"],
+    "barcelona-catalunya": ["spain", "spanish", "barcelona"],
+    "portuguese": ["portugal", "portimao"],
+    "turkish": ["turkey", "istanbul"],
+}
+
+
+def _fold(text: str) -> str:
+    """Lowercase and strip accents so "São Paulo" matches "SAO PAULO"."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+
+
+def mentions_race(title: str, race_name: str) -> bool:
+    """True if the title names this race (or a common alias for it)."""
+    t, r = _fold(title), _fold(race_name)
+    return any(name in t for name in [r, *RACE_ALIASES.get(r, [])])
+
+
 def score_video(title: str, race_name: str) -> int:
     """Score a video title for relevance to the current race. Higher = more relevant."""
     title_lower = title.lower()
     race_lower = race_name.lower()
     score = 0
-    if race_lower in title_lower:
+    if mentions_race(title, race_name):
         score += 10
     if any(w in title_lower for w in ["team selection", "final thoughts", "best team", "transfer"]):
         score += 5
@@ -63,8 +96,24 @@ def score_video(title: str, race_name: str) -> int:
     return score
 
 
+def _run_ytdlp_subs(video_id: str, out_path: Path, lang: str, extra: list[str] | None = None):
+    return subprocess.run(
+        [YTDLP, "--write-auto-sub", "--sub-lang", lang, "--skip-download", "--no-warnings",
+         *(extra or []),
+         "-o", str(out_path / "%(id)s"), f"https://www.youtube.com/watch?v={video_id}"],
+        capture_output=True, text=True, timeout=240,
+    )
+
+
 def download_transcript(video_id: str, output_dir: str) -> str | None:
-    """Download auto-generated English transcript for a video. Returns path to VTT file."""
+    """Download auto-generated English transcript for a video. Returns path to VTT file.
+
+    Requests the original-language track (`en-orig`) first. Plain `en` can resolve to an
+    auto-*translated* track (timedtext `tlang=en`), which YouTube rate-limits with HTTP 429
+    (yt-dlp issues #13770, #13831). If `en-orig` isn't offered, fall back to `en` with the
+    ~60s pre-download wait the yt-dlp maintainers report clears the 429.
+    The result is always stored as `<id>.en.vtt` so caching and --skip-fetch keep working.
+    """
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     vtt_file = out_path / f"{video_id}.en.vtt"
@@ -73,16 +122,21 @@ def download_transcript(video_id: str, output_dir: str) -> str | None:
         print(f"  [cache] {video_id}")
         return str(vtt_file)
 
-    result = subprocess.run(
-        [YTDLP, "--write-auto-sub", "--sub-lang", "en", "--skip-download",
-         "--no-warnings", "-o", str(out_path / "%(id)s"), f"https://www.youtube.com/watch?v={video_id}"],
-        capture_output=True, text=True, timeout=120
-    )
+    attempts = [
+        ("en-orig", []),
+        ("en", ["--sleep-subtitles", "61"]),
+    ]
+    stderr = ""
+    for lang, extra in attempts:
+        result = _run_ytdlp_subs(video_id, out_path, lang, extra)
+        stderr = result.stderr
+        got = out_path / f"{video_id}.{lang}.vtt"
+        if got.exists():
+            if got != vtt_file:
+                got.replace(vtt_file)
+            return str(vtt_file)
 
-    if vtt_file.exists():
-        return str(vtt_file)
-
-    print(f"  [warn] No transcript for {video_id}: {result.stderr[:200]}")
+    print(f"  [warn] No transcript for {video_id}: {stderr.strip()[-300:]}")
     return None
 
 
@@ -136,12 +190,12 @@ def fetch_transcripts(race_name: str, output_dir: str = "transcripts") -> list[d
         # Score and pick best match; for F1FantasyPolePosition grab top 3 (they post multiple per race)
         scored = sorted(videos, key=lambda v: score_video(v["title"], race_name), reverse=True)
         top_n = 3 if channel["name"] in ("F1FantasyPolePosition", "BoxBoxF1Fantasy") else 1
-        picks = [v for v in scored if score_video(v["title"], race_name) > 0][:top_n]
-
-        # Fall back to most recent if no race-specific match
+        # Only videos that name this race. No fallback to "most recent": that silently fed
+        # last week's videos into this week's strategy.
+        picks = [v for v in scored if mentions_race(v["title"], race_name)][:top_n]
         if not picks:
-            picks = scored[:1]
-            print(f"  [warn] No race-specific video found, using most recent: {picks[0]['title']}")
+            print(f"  [warn] No {race_name} video yet; skipping channel")
+            continue
 
         for video in picks:
             print(f"  → {video['title']} ({video['id']})")

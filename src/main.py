@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -128,6 +129,14 @@ def main():
     else:
         transcripts = fetch_transcripts(args.race, output_dir=TRANSCRIPT_DIR)
 
+    # Fail loudly rather than synthesize from a thin or stale source set. A non-zero exit
+    # makes refresh.sh send the failure alert and leaves the last good page in place.
+    min_needed = int(os.environ.get("F1_MIN_TRANSCRIPTS", "3"))
+    if not args.skip_fetch and len(transcripts) < min_needed:
+        print(f"[error] Only {len(transcripts)} {args.race} transcript(s) fetched "
+              f"(need {min_needed}; set F1_MIN_TRANSCRIPTS to change). "
+              f"Downloads failed or videos aren't up yet. Not updating the page.")
+        sys.exit(1)
     if not transcripts:
         print("[error] No transcripts fetched. Exiting.")
         sys.exit(1)
