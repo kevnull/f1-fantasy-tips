@@ -11,6 +11,7 @@ import re
 import subprocess
 import json
 import time
+import unicodedata
 from pathlib import Path
 from datetime import datetime, timedelta
 
@@ -47,12 +48,44 @@ def list_recent_videos(channel_url: str, max_results: int = 15, retries: int = 2
     return []
 
 
+# OpenF1 meeting names vs. what YouTubers put in titles.
+RACE_ALIASES = {
+    "sao paulo": ["brazil", "brazilian", "interlagos"],
+    "mexico city": ["mexico", "mexican"],
+    "united states": ["usa", "us gp", "austin", "cota"],
+    "emilia romagna": ["imola"],
+    "great britain": ["british", "silverstone"],
+    "british": ["britain", "silverstone"],
+    "abu dhabi": ["yas marina"],
+    "saudi arabian": ["saudi", "jeddah"],
+    "saudi arabia": ["saudi", "jeddah"],
+    "las vegas": ["vegas"],
+    "netherlands": ["dutch", "zandvoort"],
+    "dutch": ["zandvoort", "netherlands"],
+    "spanish": ["spain", "barcelona"],
+    "barcelona-catalunya": ["spain", "spanish", "barcelona"],
+    "portuguese": ["portugal", "portimao"],
+    "turkish": ["turkey", "istanbul"],
+}
+
+
+def _fold(text: str) -> str:
+    """Lowercase and strip accents so "São Paulo" matches "SAO PAULO"."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+
+
+def mentions_race(title: str, race_name: str) -> bool:
+    """True if the title names this race (or a common alias for it)."""
+    t, r = _fold(title), _fold(race_name)
+    return any(name in t for name in [r, *RACE_ALIASES.get(r, [])])
+
+
 def score_video(title: str, race_name: str) -> int:
     """Score a video title for relevance to the current race. Higher = more relevant."""
     title_lower = title.lower()
     race_lower = race_name.lower()
     score = 0
-    if race_lower in title_lower:
+    if mentions_race(title, race_name):
         score += 10
     if any(w in title_lower for w in ["team selection", "final thoughts", "best team", "transfer"]):
         score += 5
@@ -157,12 +190,12 @@ def fetch_transcripts(race_name: str, output_dir: str = "transcripts") -> list[d
         # Score and pick best match; for F1FantasyPolePosition grab top 3 (they post multiple per race)
         scored = sorted(videos, key=lambda v: score_video(v["title"], race_name), reverse=True)
         top_n = 3 if channel["name"] in ("F1FantasyPolePosition", "BoxBoxF1Fantasy") else 1
-        picks = [v for v in scored if score_video(v["title"], race_name) > 0][:top_n]
-
-        # Fall back to most recent if no race-specific match
+        # Only videos that name this race. No fallback to "most recent": that silently fed
+        # last week's videos into this week's strategy.
+        picks = [v for v in scored if mentions_race(v["title"], race_name)][:top_n]
         if not picks:
-            picks = scored[:1]
-            print(f"  [warn] No race-specific video found, using most recent: {picks[0]['title']}")
+            print(f"  [warn] No {race_name} video yet; skipping channel")
+            continue
 
         for video in picks:
             print(f"  → {video['title']} ({video['id']})")
