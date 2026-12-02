@@ -69,6 +69,10 @@ The F1 Fantasy API blocks server-side requests (TLS fingerprinting). Current pri
 - GitHub Actions commits updated `docs/index.html` after each run
 - Set `ANTHROPIC_API_KEY` in repo Settings → Secrets → Actions
 
+## Season calendar (update each season)
+
+`src/season.py` is the single table for circuits and the race calendar: round, race date, sprint flag, circuit coordinates (weather), bacinger map id, racingpass overtake name, and name aliases. Render, overtakes, archive, fetch and race auto-detection all read it. A race missing from it silently loses weather, circuit map and overtake badge (main.py prints a `[calendar]` warning). After synthesis, round and sprint are overwritten from the table. Run `python src/season.py` to sanity-check and print the table. Keep old seasons' rows so archived pages still resolve.
+
 ## Key facts (update each season)
 
 - Constructor standings 2026: Mercedes 1st, Ferrari 2nd, McLaren 3rd

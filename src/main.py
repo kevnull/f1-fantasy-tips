@@ -23,6 +23,7 @@ from synthesize import synthesize
 from render import render
 from archive import save as save_archive, render_all as render_archive_all
 from boxbox import fetch_boxbox_source
+from season import current_race, find_race
 
 TRANSCRIPT_DIR = "transcripts"
 STRATEGY_CACHE = "data/strategy.json"
@@ -43,10 +44,16 @@ def _hash_sources(transcripts: list[dict], race: str) -> str:
 
 
 def detect_current_race(today: dt.date | None = None) -> str:
-    """Query OpenF1 for the meeting whose race day is today or next upcoming.
+    """Pick the race whose race day is today or next upcoming, from season.py
+    (OpenF1 fallback if the table has no dated rows).
     Falls back to the most recent past meeting at season's end.
     Returns a short name suitable for --race (e.g. "Miami", "Monaco")."""
     today = today or dt.date.today()
+    row = current_race(today)
+    if row:
+        return row["name"].replace(" Grand Prix", "").strip()
+
+    # Fallback: season.py has no dated rows for this/next year — ask OpenF1.
     season = today.year
     url = f"https://api.openf1.org/v1/meetings?year={season}"
     req = urllib.request.Request(url, headers={"User-Agent": "f1-fantasy-tips/1.0"})
@@ -68,6 +75,20 @@ def detect_current_race(today: dt.date | None = None) -> str:
     # meeting_name is "Miami Grand Prix"; strip suffix to get a short, title-matchable name.
     name = pick.get("meeting_name") or pick.get("location", "")
     return name.split(" Grand Prix")[0].replace(" GP", "").strip()
+
+
+def _apply_calendar(strategy: dict, race_arg: str) -> None:
+    """Overwrite round/season/sprint with the calendar table's values when the race matches."""
+    season = strategy.get("season")
+    row = find_race(strategy.get("race") or race_arg, season) or find_race(race_arg, season)
+    if not row:
+        print(f"[calendar] {strategy.get('race') or race_arg!r} not in season.py; "
+              f"weather, circuit map and overtake badge will be missing.")
+        return
+    for key in ("round", "sprint"):
+        if key in row and strategy.get(key) != row[key]:
+            print(f"[calendar] {key}: {strategy.get(key)!r} -> {row[key]!r}")
+            strategy[key] = row[key]
 
 
 def main():
@@ -154,6 +175,9 @@ def main():
         with open(STRATEGY_CACHE, "w") as f:
             json.dump(strategy, f, indent=2)
         print(f"Strategy saved to {STRATEGY_CACHE}")
+
+    # Round / season / sprint come from season.py, not from the model's guess.
+    _apply_calendar(strategy, args.race)
 
     # Step 3: Save to archive + render current + re-render archive
     archive_path = save_archive(strategy)

@@ -13,34 +13,8 @@ HEADERS = {
 }
 BASE_GEO = "https://raw.githubusercontent.com/bacinger/f1-circuits/master/circuits"
 
-# race_name_lower → {lat, lng, geo: bacinger circuit ID}
-CIRCUIT_DATA = {
-    "bahrain":        {"lat": 26.032, "lng":  50.511, "geo": "bh-2002"},
-    "saudi arabia":   {"lat": 21.632, "lng":  39.104, "geo": "sa-2021"},
-    "australia":      {"lat":-37.850, "lng": 144.968, "geo": "au-1953"},
-    "japan":          {"lat": 34.844, "lng": 136.541, "geo": "jp-1962"},
-    "china":          {"lat": 31.340, "lng": 121.220, "geo": "cn-2004"},
-    "miami":          {"lat": 25.958, "lng": -80.239, "geo": "us-2022"},
-    "emilia romagna": {"lat": 44.341, "lng":  11.713, "geo": "it-1953"},
-    "imola":          {"lat": 44.341, "lng":  11.713, "geo": "it-1953"},
-    "monaco":         {"lat": 43.734, "lng":   7.421, "geo": "mc-1929"},
-    "spain":          {"lat": 41.570, "lng":   2.261, "geo": "es-2026"},
-    "canada":         {"lat": 45.505, "lng": -73.527, "geo": "ca-1978"},
-    "austria":        {"lat": 47.220, "lng":  14.760, "geo": "at-1969"},
-    "great britain":  {"lat": 52.079, "lng":  -1.017, "geo": "gb-1948"},
-    "hungary":        {"lat": 47.583, "lng":  19.249, "geo": "hu-1986"},
-    "belgium":        {"lat": 50.437, "lng":   5.974, "geo": "be-1925"},
-    "netherlands":    {"lat": 52.388, "lng":   4.540, "geo": "nl-1948"},
-    "italy":          {"lat": 45.621, "lng":   9.281, "geo": "it-1953"},
-    "azerbaijan":     {"lat": 40.373, "lng":  49.853, "geo": "az-2016"},
-    "singapore":      {"lat":  1.291, "lng": 103.864, "geo": "sg-2008"},
-    "united states":  {"lat": 30.133, "lng": -97.641, "geo": "us-2012"},
-    "mexico":         {"lat": 19.404, "lng": -99.091, "geo": "mx-1962"},
-    "brazil":         {"lat":-23.701, "lng": -46.697, "geo": "br-1977"},
-    "las vegas":      {"lat": 36.114, "lng":-115.173, "geo": "us-2023"},
-    "qatar":          {"lat": 25.490, "lng":  51.454, "geo": "qa-2004"},
-    "abu dhabi":      {"lat": 24.467, "lng":  54.603, "geo": "ae-2009"},
-}
+# Circuit coordinates + map ids live in season.py (one table per season).
+from season import find_race
 
 # WMO weather code → condition slug
 def wmo_cond(code) -> str:
@@ -94,12 +68,9 @@ def chip_icon(name: str) -> str:
     elif "auto" in n or "pilot" in n: key = "autopilot"
     return f'<span class="chip-icon">{CHIP_ICONS[key]}</span>' if key and key in CHIP_ICONS else ""
 
-def lookup_circuit(name: str) -> dict | None:
-    k = name.lower().strip()
-    if k in CIRCUIT_DATA: return CIRCUIT_DATA[k]
-    for ck, cv in CIRCUIT_DATA.items():
-        if ck in k or k in ck: return cv
-    return None
+def lookup_circuit(name: str, season: int | None = None) -> dict | None:
+    """{lat, lng, geo, ...} for a race name, from season.py. None if unknown."""
+    return find_race(name, season)
 
 def fmt_date(iso: str) -> str:
     try:
@@ -138,8 +109,8 @@ CIRCUIT_CACHE_DIR = Path("data/cache/circuits")
 PHOTO_CACHE_DIR = Path("data/cache/photos")
 
 
-def fetch_circuit_svg(race_name: str) -> str:
-    c = lookup_circuit(race_name)
+def fetch_circuit_svg(race_name: str, season: int | None = None) -> str:
+    c = lookup_circuit(race_name, season)
     if not c or not c.get("geo"): return ""
     cache_file = CIRCUIT_CACHE_DIR / f"{c['geo']}.svg"
     if cache_file.exists():
@@ -177,8 +148,10 @@ SESSION_LABELS = {
 def fetch_session_weather(race_name: str, season: int) -> list[dict]:
     """Returns a list of {label, date, code, tmax, tmin, precip} for every session of the meeting,
     in chronological order. Empty list on failure."""
-    c = lookup_circuit(race_name)
-    if not c: return []
+    c = lookup_circuit(race_name, season)
+    if not c:
+        print(f"  [weather] {race_name} not in season.py calendar; skipping")
+        return []
     lat, lng = c["lat"], c["lng"]
     try:
         url = f"https://api.openf1.org/v1/meetings?year={season}"
@@ -319,7 +292,7 @@ def render(strategy: dict, output_path: str = None, is_archive: bool = False) ->
         [d["acronym"] for d in btier.get("consider", [])]
     ))
     photos      = fetch_photos(all_acrs)
-    circuit_svg = fetch_circuit_svg(race)
+    circuit_svg = fetch_circuit_svg(race, season or None)
     weather     = fetch_session_weather(race, season)
 
     def captain_cards() -> str:
@@ -387,7 +360,7 @@ def render(strategy: dict, output_path: str = None, is_archive: bool = False) ->
     dl_badge = f'<span class="badge badge-deadline">Deadline: {dl}</span>' if dl else ""
 
     from overtakes import lookup_rank
-    overtake = lookup_rank(race)
+    overtake = lookup_rank(race, season or None)
     overtake_badge = ""
     if overtake:
         title = f'Avg {overtake["avg"]:.0f} overtakes per race since 2017 (racingpass.net)'
