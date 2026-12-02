@@ -6,6 +6,7 @@ Usage:
 """
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 STRATEGY = Path("data/strategy.json")
@@ -19,6 +20,11 @@ def _short(s: str, n: int = 240) -> str:
 def build(strategy: dict) -> str:
     race = strategy.get("race", "GP")
     deadline = strategy.get("deadline") or "unknown"
+    if strategy.get("deadline_utc"):
+        # Runs on Kevin's machine: show the lock in its local time zone.
+        local = datetime.fromisoformat(strategy["deadline_utc"].replace("Z", "+00:00")).astimezone()
+        deadline = (f"{local:%a %b} {local.day}, {local:%-I:%M %p %Z} "
+                    f"({strategy.get('deadline_session', 'session')} start)")
     url = "https://kevnull.github.io/f1-fantasy-tips/"
     lines = [f"F1 Fantasy — {race}", f"Deadline: {deadline}", f"Full page: {url}", ""]
 

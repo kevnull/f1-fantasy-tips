@@ -174,7 +174,7 @@ SESSION_LABELS = {
 }
 
 
-def fetch_session_weather(race_name: str, season: int) -> list[dict]:
+def fetch_session_weather(race_name: str, season: int, meeting_key: int | None = None) -> list[dict]:
     """Returns a list of {label, date, code, tmax, tmin, precip} for every session of the meeting,
     in chronological order. Empty list on failure."""
     c = lookup_circuit(race_name)
@@ -188,7 +188,7 @@ def fetch_session_weather(race_name: str, season: int) -> list[dict]:
 
         # Normalize: strip "GP", "Grand Prix" so "Miami GP" matches "Miami Grand Prix"
         rl = re.sub(r"\b(grand prix|gp)\b", "", race_name.lower()).strip()
-        meeting = next(
+        meeting = next((m for m in meetings if meeting_key and m.get("meeting_key") == meeting_key), None) or next(
             (m for m in meetings if rl and (
                 rl in m.get("meeting_name","").lower()
                 or rl in m.get("location","").lower()
@@ -320,7 +320,7 @@ def render(strategy: dict, output_path: str = None, is_archive: bool = False) ->
     ))
     photos      = fetch_photos(all_acrs)
     circuit_svg = fetch_circuit_svg(race)
-    weather     = fetch_session_weather(race, season)
+    weather     = fetch_session_weather(race, season, strategy.get("meeting_key"))
 
     def captain_cards() -> str:
         html = ""
@@ -384,7 +384,14 @@ def render(strategy: dict, output_path: str = None, is_archive: bool = False) ->
 
     sprint_badge = '<span class="badge badge-sprint">Sprint weekend</span>' if strategy.get("sprint") else ""
     dl = strategy.get("deadline", "")
-    dl_badge = f'<span class="badge badge-deadline">Deadline: {dl}</span>' if dl else ""
+    dl_utc = strategy.get("deadline_utc", "")
+    dl_session = strategy.get("deadline_session", "")
+    if dl_utc:
+        # Text is the UTC/track-time fallback; the script below swaps in the viewer's local time.
+        dl_badge = (f'<span class="badge badge-deadline">Deadline: '
+                    f'<time class="js-local-time" datetime="{dl_utc}" data-session="{dl_session}">{dl}</time></span>')
+    else:
+        dl_badge = f'<span class="badge badge-deadline">Deadline: {dl}</span>' if dl else ""
 
     from overtakes import lookup_rank
     overtake = lookup_rank(race)
@@ -600,6 +607,16 @@ a{{color:#0055CC;text-decoration:none}}
     <div class="sources-list">{sources()}</div>
   </div>
 </div>
+<script>
+document.querySelectorAll('time.js-local-time').forEach(function (el) {{
+  var d = new Date(el.getAttribute('datetime'));
+  if (isNaN(d)) return;
+  var txt = d.toLocaleString(undefined, {{weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}});
+  var s = el.getAttribute('data-session');
+  el.title = el.textContent;
+  el.textContent = txt + (s ? ' · ' + s + ' start' : '');
+}});
+</script>
 </body>
 </html>"""
 

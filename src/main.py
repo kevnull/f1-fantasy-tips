@@ -12,7 +12,6 @@ import datetime as dt
 import hashlib
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 # Add src/ to path when run from repo root
@@ -21,8 +20,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from fetch import fetch_transcripts
 from synthesize import synthesize
 from render import render
-from archive import save as save_archive, render_all as render_archive_all
+from archive import save as save_archive, render_all as render_archive_all, migrate as migrate_archive
 from boxbox import fetch_boxbox_source
+import openf1
 
 TRANSCRIPT_DIR = "transcripts"
 STRATEGY_CACHE = "data/strategy.json"
@@ -42,32 +42,30 @@ def _hash_sources(transcripts: list[dict], race: str) -> str:
     return h.hexdigest()
 
 
-def detect_current_race(today: dt.date | None = None) -> str:
-    """Query OpenF1 for the meeting whose race day is today or next upcoming.
-    Falls back to the most recent past meeting at season's end.
-    Returns a short name suitable for --race (e.g. "Miami", "Monaco")."""
+def resolve_meeting(race: str | None, today: dt.date | None = None) -> dict | None:
+    """OpenF1 meeting for --race (or the current race weekend if omitted). None if
+    OpenF1 is unreachable or the name doesn't match exactly one meeting."""
     today = today or dt.date.today()
-    season = today.year
-    url = f"https://api.openf1.org/v1/meetings?year={season}"
-    req = urllib.request.Request(url, headers={"User-Agent": "f1-fantasy-tips/1.0"})
-    with urllib.request.urlopen(req, timeout=10) as r:
-        meetings = json.load(r)
-    if not meetings:
-        raise RuntimeError(f"OpenF1 returned no meetings for {season}")
+    try:
+        if race:
+            return openf1.find_meeting(race, today.year)
+        return openf1.current_meeting(today)
+    except Exception as e:
+        print(f"[warn] OpenF1 lookup failed: {e}")
+        return None
 
-    def race_date(m: dict) -> dt.date:
-        # date_start on a meeting is FP1; race is typically +2 days, +1 for sprint weekends.
-        ds = m.get("date_start", "")[:10]
-        return dt.date.fromisoformat(ds) if ds else dt.date.max
 
-    meetings = sorted(meetings, key=race_date)
-    # Race weekend "owns" today through Sunday + 2 days of recap before flipping to next.
-    upcoming = [m for m in meetings if race_date(m) + dt.timedelta(days=4) >= today]
-    pick = upcoming[0] if upcoming else meetings[-1]
-
-    # meeting_name is "Miami Grand Prix"; strip suffix to get a short, title-matchable name.
-    name = pick.get("meeting_name") or pick.get("location", "")
-    return name.split(" Grand Prix")[0].replace(" GP", "").strip()
+def stamp_strategy(strategy: dict, meeting: dict | None) -> dict:
+    """Race identity + lineup deadline come from OpenF1, never from the model."""
+    if meeting is None:
+        meeting = openf1.meeting_for(strategy)
+    if meeting is None:
+        print("[warn] No OpenF1 meeting; race name, round and deadline are the model's guesses.")
+        return strategy
+    openf1.stamp(strategy, meeting)
+    print(f"[openf1] {strategy['race']} · {strategy['season']} R{strategy['round']} · "
+          f"deadline {strategy.get('deadline')}")
+    return strategy
 
 
 def main():
@@ -79,12 +77,15 @@ def main():
     parser.add_argument("--force-synthesize", action="store_true", help="Re-synthesize even if source hash matches cache")
     args = parser.parse_args()
 
-    if not args.race and not args.render_only:
-        try:
-            args.race = detect_current_race()
-            print(f"[auto] Detected current race: {args.race}")
-        except Exception as e:
-            print(f"[error] Could not auto-detect race ({e}); pass --race explicitly.")
+    meeting = None
+    if not args.render_only:
+        meeting = resolve_meeting(args.race)
+        if meeting:
+            print(f"[openf1] Race: {meeting.get('meeting_name')} (round {meeting['round']})")
+            # Search YouTube with OpenF1's name so the archive key and titles agree.
+            args.race = args.race or openf1.short_name(meeting)
+        elif not args.race:
+            print("[error] Could not auto-detect race from OpenF1; pass --race explicitly.")
             sys.exit(1)
 
     print(f"\n=== F1 Fantasy Tips Generator — {args.race} GP ===\n")
@@ -96,6 +97,14 @@ def main():
         with open(STRATEGY_CACHE) as f:
             strategy = json.load(f)
         print(f"[render-only] Loaded {STRATEGY_CACHE}")
+        # Backfill OpenF1 identity/deadline on strategies made before it was stamped,
+        # and bring old archive files onto season+round IDs. Both no-ops once done.
+        if not strategy.get("meeting_key") or not strategy.get("deadline_utc"):
+            stamp_strategy(strategy, None)
+            if strategy.get("meeting_key"):
+                Path(STRATEGY_CACHE).write_text(json.dumps(strategy, indent=2, ensure_ascii=False) + "\n")
+        if not migrate_archive():
+            print("[warn] Archive migration incomplete; see messages above.")
         render(strategy, output_path=OUTPUT_PATH)
         render_archive_all()
         print(f"\nDone. Open: {OUTPUT_PATH}")
@@ -155,9 +164,14 @@ def main():
             json.dump(strategy, f, indent=2)
         print(f"Strategy saved to {STRATEGY_CACHE}")
 
-    # Step 3: Save to archive + render current + re-render archive
+    # Step 3: Stamp OpenF1 identity + deadline (also on cache hits, so deadlines
+    # pick up session-time changes), save to archive, render.
+    stamp_strategy(strategy, meeting)
+    with open(STRATEGY_CACHE, "w") as f:
+        json.dump(strategy, f, indent=2, ensure_ascii=False)
     archive_path = save_archive(strategy)
-    print(f"Archived to {archive_path}")
+    if archive_path:
+        print(f"Archived to {archive_path}")
     render(strategy, output_path=OUTPUT_PATH)
     render_archive_all()
     print(f"\nDone. Open: {OUTPUT_PATH}")

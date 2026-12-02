@@ -87,21 +87,21 @@
         "acronym": "HAM",
         "price": "~24.9M",
         "team_colour": "E8002D",
-        "note": "FanAmp prefers Hamilton over Leclerc due to newer power unit spec. However, crashed in FP3 \u2014 car damage creates uncertainty for qualifying. ML projects 16.7 exp pts (Baku data), LOW risk. 2.5M cheaper than Russell as a tier-A option. Monitor car repair status before deadline."
+        "note": "FanAmp prefers Hamilton over Leclerc due to newer power unit spec. However, crashed in FP3 — car damage creates uncertainty for qualifying. ML projects 16.7 exp pts (Baku data), LOW risk. 2.5M cheaper than Russell as a tier-A option. Monitor car repair status before deadline."
       },
       {
         "name": "Liam Lawson",
         "acronym": "LAW",
         "price": "~15.1M",
         "team_colour": "3671C6",
-        "note": "Driving the Red Bull again with Hajar still injured. FanAmp lists him as midfield upside pick. ML projects 13.0 exp pts (Baku), value 0.86, LOW risk. Temporary asset \u2014 Hajar expected back for Baku. Needs 0/14 pts for min/max price rise."
+        "note": "Driving the Red Bull again with Hajar still injured. FanAmp lists him as midfield upside pick. ML projects 13.0 exp pts (Baku), value 0.86, LOW risk. Temporary asset — Hajar expected back for Baku. Needs 0/14 pts for min/max price rise."
       },
       {
         "name": "Alexander Albon",
         "acronym": "ALB",
         "price": "~6.0M",
         "team_colour": "1868DB",
-        "note": "Was a strong budget builder (+1.2M over 2 weeks) but had terrible FP3 \u2014 only 2 laps completed. BoxBox explicitly warns to dump Albon. Williams using sessions for 2027 development. Only hold if you trust recovery; needs just 2 pts for max price rise. High risk at this circuit."
+        "note": "Was a strong budget builder (+1.2M over 2 weeks) but had terrible FP3 — only 2 laps completed. BoxBox explicitly warns to dump Albon. Williams using sessions for 2027 development. Only hold if you trust recovery; needs just 2 pts for max price rise. High risk at this circuit."
       },
       {
         "name": "Gabriele Borletto",
@@ -112,12 +112,12 @@
       }
     ],
     "avoid": [
-      "Lance Stroll \u2014 Double DNF at Monza, Honda reliability concerns amplified at high-strain Madring circuit. Multiple channels explicitly transferring him out. Aston Martin at highest mechanical risk.",
-      "Charles Leclerc \u2014 Running older power unit (~15 HP deficit), vision concerns post-Monza crash. FanAmp, ReinFantasy, and PolePosition all moving away. Ferrari practice pace likely inflated as seen at Monza.",
-      "Oscar Piastri \u2014 Hasn't shown expected pace in FP1/FP2. Behind Norris as the McLaren pick. Not worth the premium over cheaper alternatives.",
-      "Fernando Alonso \u2014 Double DNF at Monza, Honda reliability worst on grid. Points forecast shows he's a poor hold after Spanish GP. Transfer out candidate.",
-      "Valtteri Bottas \u2014 Bottom-barrel 3M asset that multiple channels are abandoning. PolePosition explicitly moving away from 3M assets after rank damage.",
-      "Alexander Albon \u2014 Only completed 2 laps in FP3, BoxBox says 'dump Albon'. Williams using sessions for 2027 development. Very risky hold at this circuit."
+      "Lance Stroll — Double DNF at Monza, Honda reliability concerns amplified at high-strain Madring circuit. Multiple channels explicitly transferring him out. Aston Martin at highest mechanical risk.",
+      "Charles Leclerc — Running older power unit (~15 HP deficit), vision concerns post-Monza crash. FanAmp, ReinFantasy, and PolePosition all moving away. Ferrari practice pace likely inflated as seen at Monza.",
+      "Oscar Piastri — Hasn't shown expected pace in FP1/FP2. Behind Norris as the McLaren pick. Not worth the premium over cheaper alternatives.",
+      "Fernando Alonso — Double DNF at Monza, Honda reliability worst on grid. Points forecast shows he's a poor hold after Spanish GP. Transfer out candidate.",
+      "Valtteri Bottas — Bottom-barrel 3M asset that multiple channels are abandoning. PolePosition explicitly moving away from 3M assets after rank damage.",
+      "Alexander Albon — Only completed 2 laps in FP3, BoxBox says 'dump Albon'. Williams using sessions for 2027 development. Very risky hold at this circuit."
     ]
   },
   "chips": [
@@ -143,15 +143,15 @@
     }
   ],
   "watch_items": [
-    "Hamilton car repair status after FP3 crash \u2014 may affect qualifying participation and starting position",
-    "Leclerc physical condition (vision issues post-Monza crash) \u2014 Ferrari reassessing after FP1, Giovinazzi on standby",
-    "Leclerc older power unit (-15 HP estimated) \u2014 confirmed running non-upgraded spec due to Monza crash damage",
-    "Hajar injury status \u2014 expected back for Baku but no official confirmation yet; impacts Lawson/Tsunoda positioning",
-    "F2/F3 sprint races Saturday morning \u2014 key indicator for No Negative chip decision if still undecided",
-    "McLaren FP3 pace \u2014 channels expect significant improvement from poor FP2 showing (Norris gearbox replacement)",
-    "Albon status after limited FP3 running \u2014 only 2 laps completed, Williams may be using sessions for 2027 development",
-    "Safety car/red flag frequency \u2014 James Vowels warned about sustained G-forces and car system failures at this circuit",
-    "Pit lane incidents \u2014 550m pit lane with 100m building in middle and a braking zone; potential for pit lane crashes"
+    "Hamilton car repair status after FP3 crash — may affect qualifying participation and starting position",
+    "Leclerc physical condition (vision issues post-Monza crash) — Ferrari reassessing after FP1, Giovinazzi on standby",
+    "Leclerc older power unit (-15 HP estimated) — confirmed running non-upgraded spec due to Monza crash damage",
+    "Hajar injury status — expected back for Baku but no official confirmation yet; impacts Lawson/Tsunoda positioning",
+    "F2/F3 sprint races Saturday morning — key indicator for No Negative chip decision if still undecided",
+    "McLaren FP3 pace — channels expect significant improvement from poor FP2 showing (Norris gearbox replacement)",
+    "Albon status after limited FP3 running — only 2 laps completed, Williams may be using sessions for 2027 development",
+    "Safety car/red flag frequency — James Vowels warned about sustained G-forces and car system failures at this circuit",
+    "Pit lane incidents — 550m pit lane with 100m building in middle and a braking zone; potential for pit lane crashes"
   ],
   "arc": "The Spanish GP at the Madring is a high-variance minefield that sets up a crucial transition into the final third of the season. With the triple-header block of Baku, Malaysia/Bahrain, and Singapore approaching immediately after, this weekend is about capital preservation and smart budget building rather than aggressive point maximization. Channels universally recommend using No Negative here to protect against the inevitable chaos, while banking transfers for Baku where the Thursday-Friday-Saturday schedule creates a tight deadline. Key portfolio decisions center on exiting Leclerc/Stroll/Aston Martin exposure before the power-circuit demands of Baku, pivoting toward McLaren (who historically perform well at street circuits) and locking in Perez at the price floor. The Williams upgrade package expected for Baku could make Albon a valuable hold if he survives Madrid, and Hajar's return would necessitate Lawson/Tsunoda transfers. The drivers' championship gap (Antonelli +66 over Russell) makes the Mercedes captain choice stable through the rest of the season, allowing managers to focus tactical energy on tier-B optimization during the grueling nine-race run-in.",
   "sources": [
@@ -172,7 +172,7 @@
     },
     {
       "channel": "FormulaFantasyHub",
-      "title": "USE NO NEGATIVE! | FINAL THOUGHTS \u2013 SPANISH GP | F1 Fantasy 2026 Tips and Advice",
+      "title": "USE NO NEGATIVE! | FINAL THOUGHTS – SPANISH GP | F1 Fantasy 2026 Tips and Advice",
       "url": "https://www.youtube.com/watch?v=Kk-2KsNONVc"
     },
     {
@@ -212,9 +212,12 @@
     },
     {
       "channel": "BoxBoxF1Fantasy-ML",
-      "title": "BoxBoxF1Fantasy ML predictions \u2014 Azerbaijan Grand Prix",
+      "title": "BoxBoxF1Fantasy ML predictions — Azerbaijan Grand Prix",
       "url": "https://boxboxf1fantasy.com/picks/azerbaijan-gp-2026/"
     }
   ],
-  "_source_hash": "30c480852704ad6c2aaf2089300fd4abd6780a54115745335e4ba5a510bad7d4"
+  "_source_hash": "30c480852704ad6c2aaf2089300fd4abd6780a54115745335e4ba5a510bad7d4",
+  "legacy_slugs": [
+    "spanish-gp-madrid"
+  ]
 }

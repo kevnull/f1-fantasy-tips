@@ -15,3 +15,9 @@ jobs:
           python-version: "3.11"
       - name: Compile-check Python sources
         run: python -m compileall -q src/
+      - name: Unit tests (offline)
+        run: python -m unittest discover -v tests
+      - name: Archive maps one file per race (live OpenF1)
+        # Dry run: prints each archive file's OpenF1 round + deadline; fails on
+        # unmatched names or two files for the same race.
+        run: python src/archive.py check

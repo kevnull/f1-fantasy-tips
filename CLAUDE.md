@@ -8,6 +8,15 @@ Generates a race-week strategy page for F1 Fantasy, synthesized from YouTube tra
 2. `src/synthesize.py` — sends transcripts to Claude API, returns structured JSON (template, captains, B-tier, chips, watch items, arc, sources)
 3. `src/render.py` — fetches OpenF1 driver data (photos, team colors), renders `docs/index.html` from the synthesis JSON
 4. `src/main.py` — orchestrates the above, accepts `--race` arg
+5. `src/openf1.py` — race identity and lineup deadline. After synthesis, `stamp()` overwrites `race`, `season`, `round`, `meeting_key`, `slug`, `sprint`, `deadline`, `deadline_utc`, `deadline_session` with OpenF1 values. The model's race label is kept as `race_label`.
+
+## Archive IDs
+
+- Files are `data/archive/{season}-{round:02d}-{slug}.json`. Season + round (OpenF1 meeting order, testing excluded) is the identity, so re-running a race overwrites its file instead of adding one.
+- `archive.save()` refuses strategies without an OpenF1 `meeting_key` (OpenF1 down → nothing archived, page still renders).
+- Old/duplicate URLs live in `legacy_slugs` and render as redirect stubs under `docs/{season}/{old-slug}/`.
+- `python src/archive.py check` dry-runs the migration and fails on duplicates; `migrate` applies it. `--render-only` (the Pages workflow) runs `migrate` automatically.
+- Lineup lock: start of Qualifying, or start of the Sprint on sprint weekends.
 
 **GitHub Actions only renders + deploys** (uses `--render-only`). It does NOT fetch or synthesize, because YouTube blocks the runner IPs for transcript downloads ("Sign in to confirm you're not a bot"). Fetch + synthesize must run locally.
 
@@ -72,5 +81,5 @@ The F1 Fantasy API blocks server-side requests (TLS fingerprinting). Current pri
 ## Key facts (update each season)
 
 - Constructor standings 2026: Mercedes 1st, Ferrari 2nd, McLaren 3rd
-- Sprint weekends: deadline after FP1 + sprint qualifying only
+- Lineup deadline: start of Qualifying; on sprint weekends, start of the Sprint (taken from OpenF1 session times)
 - Price mechanics: 3-race rolling average
