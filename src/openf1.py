@@ -189,14 +189,14 @@ def lock_session(meeting_key: int) -> dict | None:
 
 
 def _fmt_deadline(start_utc: datetime, gmt_offset: str | None, session_name: str) -> str:
-    """'Sat Nov 8, 14:00 UTC (11:00 local) — Sprint start'."""
+    """'Sat Nov 8, 14:00 UTC (Sat 11:00 local) · Sprint start'."""
     utc = start_utc.astimezone(timezone.utc)
     s = f"{utc:%a %b} {utc.day}, {utc:%H:%M} UTC"
     m = re.match(r"^(-)?(\d{1,2}):(\d{2})", gmt_offset or "")
     if m:
         delta = timedelta(hours=int(m.group(2)), minutes=int(m.group(3)))
         local = utc + (-delta if m.group(1) else delta)
-        s += f" ({local:%H:%M} local)"
+        s += f" ({local:%a %H:%M} local)"  # weekday: Vegas locks Fri night local, Sat UTC
     return f"{s} · {session_name} start"
 
 
