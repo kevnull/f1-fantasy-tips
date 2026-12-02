@@ -21,3 +21,6 @@ jobs:
         # Dry run: prints each archive file's OpenF1 round + deadline; fails on
         # unmatched names or two files for the same race.
         run: python src/archive.py check
+      - name: season.py calendar agrees with OpenF1 (live)
+        # Rounds, names and sprint flags; skips years where either side is empty.
+        run: python src/openf1.py check-calendar

@@ -64,23 +64,61 @@ def _is_race_meeting(m: dict) -> bool:
     return True
 
 
+def _calendar_meetings(season: int) -> list[dict]:
+    """Fallback meetings from season.py's hand-kept calendar (rows with a round).
+    Used when OpenF1 is unreachable or has no meetings for the year yet (it usually
+    lists a season only from pre-season testing). No session times, so no deadline."""
+    try:
+        import season as cal
+    except ImportError:
+        return []
+    rows = [r for r in cal.CALENDAR.get(season, []) if r.get("round")]
+    out = []
+    for r in sorted(rows, key=lambda r: r["round"]):
+        fp1 = ""
+        if r.get("race_date"):
+            fp1 = (date.fromisoformat(r["race_date"]) - timedelta(days=2)).isoformat() + "T00:00:00+00:00"
+        out.append({
+            "meeting_key": f"cal-{season}-{r['round']:02d}",
+            "meeting_name": r["name"],
+            "location": " ".join(r.get("aliases") or []),
+            "year": season,
+            "date_start": fp1,
+            "round": r["round"],
+            "sprint": bool(r.get("sprint")),
+            "source": "season.py",
+        })
+    return out
+
+
 def meetings(season: int) -> list[dict]:
     """Championship meetings for a season, sorted by date, each with a 'round' key.
-    Raises on network failure (callers decide whether that's fatal)."""
-    if season in _failed:
-        raise RuntimeError(f"OpenF1 unreachable earlier this run ({_failed[season]})")
-    if season not in _meetings_cache:
+    OpenF1 first; season.py's calendar when OpenF1 fails or has nothing for the year.
+    Raises only if both are unavailable (callers decide whether that's fatal)."""
+    if season in _meetings_cache:
+        return _meetings_cache[season]
+    ms, err = [], None
+    if season not in _failed:
         try:
-            raw = _get(f"meetings?year={season}")
+            ms = [m for m in _get(f"meetings?year={season}") if _is_race_meeting(m)]
         except Exception as e:
-            _failed[season] = str(e)  # don't retry once per archive file
-            raise
-        ms = [m for m in raw if _is_race_meeting(m)]
+            _failed[season] = err = str(e)  # don't retry once per archive file
+    else:
+        err = _failed[season]
+    if ms:
         ms.sort(key=lambda m: m.get("date_start") or "")
         for i, m in enumerate(ms, 1):
             m["round"] = i
-        _meetings_cache[season] = ms
-    return _meetings_cache[season]
+            m["source"] = "openf1"
+    else:
+        ms = _calendar_meetings(season)
+        if not ms:
+            raise RuntimeError(f"OpenF1 {'unreachable (' + err + ')' if err else 'has no meetings'} "
+                               f"for {season}, and season.py has no rounds for it")
+        print(f"  [openf1] Using season.py calendar for {season} "
+              f"({'OpenF1 unreachable' if err else 'OpenF1 has no meetings yet'}); deadlines unknown")
+    _meetings_cache[season] = ms
+    return ms
 
 
 def sessions(meeting_key: int) -> list[dict]:
@@ -157,7 +195,10 @@ def meeting_for(strategy: dict) -> dict | None:
         print(f"  [openf1] meetings fetch failed for {season}: {e}")
         return None
     if strategy.get("meeting_key"):
-        return next((m for m in ms if m["meeting_key"] == strategy["meeting_key"]), None)
+        hit = next((m for m in ms if m["meeting_key"] == strategy["meeting_key"]), None)
+        if hit:
+            return hit
+        # Stamped from the other source (season.py fallback vs OpenF1): match by name.
     return find_meeting(strategy.get("race", ""), season)
 
 
@@ -202,6 +243,8 @@ def _fmt_deadline(start_utc: datetime, gmt_offset: str | None, session_name: str
 
 def deadline(meeting: dict) -> dict | None:
     """{'deadline', 'deadline_utc', 'deadline_session', 'sprint'} or None if sessions are unknown."""
+    if meeting.get("source") == "season.py":
+        return {"sprint": meeting["sprint"]}  # no session times in the table
     try:
         ss = sessions(meeting["meeting_key"])
     except Exception as e:
@@ -236,5 +279,60 @@ def stamp(strategy: dict, meeting: dict) -> dict:
     })
     dl = deadline(meeting)
     if dl:
+        if "deadline_utc" not in dl:
+            # Don't keep a model-guessed deadline next to a calendar-only stamp.
+            for k in ("deadline", "deadline_utc", "deadline_session"):
+                strategy.pop(k, None)
         strategy.update(dl)
+    strategy["identity_source"] = meeting.get("source", "openf1")
     return strategy
+
+
+def check_calendar(season: int) -> bool:
+    """CI check: season.py's rounds, names and sprint flags agree with OpenF1.
+    Passes (with a note) when either side has nothing for the season yet."""
+    cal = _calendar_meetings(season)
+    try:
+        live = [m for m in _get(f"meetings?year={season}") if _is_race_meeting(m)]
+    except Exception as e:
+        print(f"  [calendar] OpenF1 unreachable ({e}); skipped")
+        return True
+    if not cal or not live:
+        print(f"  [calendar] {season}: season.py rows={len(cal)}, OpenF1 meetings={len(live)}; nothing to compare")
+        return True
+    live.sort(key=lambda m: m.get("date_start") or "")
+    for i, m in enumerate(live, 1):
+        m["round"] = i
+        m["source"] = "openf1"
+    _meetings_cache[season] = live  # find_meeting below matches against OpenF1
+    ok = True
+    if len(cal) != len(live):
+        print(f"  [calendar] {season}: season.py has {len(cal)} rounds, OpenF1 has {len(live)}")
+        ok = False
+    for row in cal:
+        hit = find_meeting(row["meeting_name"], season)
+        if not hit or hit["round"] != row["round"]:
+            print(f"  [calendar] season.py R{row['round']} {row['meeting_name']!r} -> OpenF1 "
+                  f"{hit and ('R' + str(hit['round']) + ' ' + hit.get('meeting_name', ''))!r}")
+            ok = False
+            continue
+        try:
+            ss = sessions(hit["meeting_key"])
+        except Exception:
+            continue
+        sprint = any((x.get("session_name") or "").lower() == "sprint" for x in ss)
+        if ss and sprint != row["sprint"]:
+            print(f"  [calendar] R{row['round']} {row['meeting_name']}: sprint OpenF1={sprint} "
+                  f"season.py={row['sprint']}")
+            ok = False
+    print(f"  [calendar] {season}: {'agrees' if ok else 'DISAGREES'} with OpenF1")
+    return ok
+
+
+if __name__ == "__main__":
+    import sys
+    yr = int(sys.argv[2]) if len(sys.argv) > 2 else date.today().year
+    if len(sys.argv) > 1 and sys.argv[1] == "check-calendar":
+        ok = all(check_calendar(y) for y in (yr, yr + 1))
+        sys.exit(0 if ok else 1)
+    print("usage: python src/openf1.py check-calendar [year]")

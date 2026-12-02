@@ -81,8 +81,8 @@ def save(strategy: dict) -> Path | None:
     for the same race. Refuses strategies that weren't stamped from OpenF1, since
     their round/name come from the model and are how duplicates got in."""
     if not strategy.get("meeting_key") or not strategy.get("round"):
-        print("  [archive] Not archiving: strategy has no OpenF1 meeting (OpenF1 down?). "
-              "Re-run when it's reachable.")
+        print("  [archive] Not archiving: no OpenF1 meeting or season.py round for this race. "
+              "Re-run when OpenF1 is reachable.")
         return None
     p = archive_path(strategy)
     legacy = set(strategy.get("legacy_slugs") or [])

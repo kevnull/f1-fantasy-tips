@@ -123,5 +123,34 @@ class OpenF1Test(unittest.TestCase):
             self.assertIsNone(archive.save({"race": "Mexico City GP", "season": 2026, "round": 21}))
 
 
+    def test_fallback_to_season_calendar_when_openf1_empty(self):
+        try:
+            import season  # noqa: F401  (season.py lands with the 2027 calendar PR)
+        except ImportError:
+            self.skipTest("season.py not present")
+        openf1._get = lambda path: []
+        m = openf1.find_meeting("Hungarian GP", 2027)
+        self.assertEqual((m["round"], m["source"]), (13, "season.py"))
+        s = openf1.stamp({"race": "Hungarian GP", "deadline": "Friday-ish"}, m)
+        self.assertEqual((s["season"], s["round"], s["sprint"]), (2027, 13, False))
+        self.assertNotIn("deadline", s)  # calendar has no session times; drop the guess
+        self.assertEqual(s["identity_source"], "season.py")
+        self.assertEqual(openf1.current_meeting(__import__("datetime").date(2027, 1, 10))["round"], 1)
+
+    def test_fallback_when_openf1_unreachable(self):
+        try:
+            import season  # noqa: F401
+        except ImportError:
+            self.skipTest("season.py not present")
+        def boom(path): raise OSError("blocked")
+        openf1._get = boom
+        self.assertEqual(openf1.find_meeting("Monaco", 2027)["round"], 8)
+        self.assertTrue(openf1.find_meeting("Monaco", 2027)["sprint"])
+
+    def test_fallback_key_rematches_openf1_by_name(self):
+        s = {"race": "Mexico City GP", "season": 2026, "meeting_key": "cal-2026-19"}
+        self.assertEqual(openf1.meeting_for(s)["meeting_key"], 9)
+
+
 if __name__ == "__main__":
     unittest.main()
