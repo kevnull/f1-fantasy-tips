@@ -63,8 +63,24 @@ def score_video(title: str, race_name: str) -> int:
     return score
 
 
+def _run_ytdlp_subs(video_id: str, out_path: Path, lang: str, extra: list[str] | None = None):
+    return subprocess.run(
+        [YTDLP, "--write-auto-sub", "--sub-lang", lang, "--skip-download", "--no-warnings",
+         *(extra or []),
+         "-o", str(out_path / "%(id)s"), f"https://www.youtube.com/watch?v={video_id}"],
+        capture_output=True, text=True, timeout=240,
+    )
+
+
 def download_transcript(video_id: str, output_dir: str) -> str | None:
-    """Download auto-generated English transcript for a video. Returns path to VTT file."""
+    """Download auto-generated English transcript for a video. Returns path to VTT file.
+
+    Requests the original-language track (`en-orig`) first. Plain `en` can resolve to an
+    auto-*translated* track (timedtext `tlang=en`), which YouTube rate-limits with HTTP 429
+    (yt-dlp issues #13770, #13831). If `en-orig` isn't offered, fall back to `en` with the
+    ~60s pre-download wait the yt-dlp maintainers report clears the 429.
+    The result is always stored as `<id>.en.vtt` so caching and --skip-fetch keep working.
+    """
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     vtt_file = out_path / f"{video_id}.en.vtt"
@@ -73,16 +89,21 @@ def download_transcript(video_id: str, output_dir: str) -> str | None:
         print(f"  [cache] {video_id}")
         return str(vtt_file)
 
-    result = subprocess.run(
-        [YTDLP, "--write-auto-sub", "--sub-lang", "en", "--skip-download",
-         "--no-warnings", "-o", str(out_path / "%(id)s"), f"https://www.youtube.com/watch?v={video_id}"],
-        capture_output=True, text=True, timeout=120
-    )
+    attempts = [
+        ("en-orig", []),
+        ("en", ["--sleep-subtitles", "61"]),
+    ]
+    stderr = ""
+    for lang, extra in attempts:
+        result = _run_ytdlp_subs(video_id, out_path, lang, extra)
+        stderr = result.stderr
+        got = out_path / f"{video_id}.{lang}.vtt"
+        if got.exists():
+            if got != vtt_file:
+                got.replace(vtt_file)
+            return str(vtt_file)
 
-    if vtt_file.exists():
-        return str(vtt_file)
-
-    print(f"  [warn] No transcript for {video_id}: {result.stderr[:200]}")
+    print(f"  [warn] No transcript for {video_id}: {stderr.strip()[-300:]}")
     return None
 
 

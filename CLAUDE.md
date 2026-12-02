@@ -21,6 +21,8 @@ git commit -m "Refresh strategy: Miami GP"
 git push   # triggers Pages re-render + deploy
 ```
 
+Automated daily at 16:00 by launchd (`com.kevnull.f1-fantasy-tips.refresh`) running `scripts/refresh.sh` from `~/Development/f1-fantasy-tips`. Logs: `~/Library/Logs/f1-fantasy-tips/refresh.log`. The script rebuilds `.venv` if Homebrew removed its Python, and failures exit non-zero and push an ntfy alert.
+
 ## Render-only (no API calls)
 
 ```bash
@@ -52,8 +54,10 @@ The data only updates when racingpass posts new race stats. Render won't auto-fe
 Always use yt-dlp. Do NOT use Claude in Chrome for transcripts.
 
 ```bash
-yt-dlp --write-auto-sub --sub-lang en --skip-download -o "transcripts/%(id)s" VIDEO_URL
+yt-dlp --write-auto-sub --sub-lang en-orig --skip-download -o "transcripts/%(id)s" VIDEO_URL
 ```
+
+Use `en-orig`, not `en`: plain `en` can resolve to YouTube's auto-translated track, which gets HTTP 429. `fetch.py` falls back to `en` with `--sleep-subtitles 61` and always saves as `<id>.en.vtt`.
 
 VTT files land in `transcripts/`. `fetch.py` parses them to plain text (deduplicates repeated caption lines).
 
