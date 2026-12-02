@@ -62,6 +62,10 @@ run_pipeline() {
     brew upgrade yt-dlp >/dev/null 2>&1 || echo "[warn] yt-dlp upgrade skipped/failed"
   fi
 
+  # Keep the venv in step with requirements.txt (e.g. anthropic SDK bumps that
+  # synthesize.py depends on).
+  .venv/bin/pip install -q -r requirements.txt || echo "[warn] pip install failed; running with existing venv"
+
   .venv/bin/python src/main.py
 
   # Make sure we're not behind origin before attempting to push (GitHub Actions

@@ -4,10 +4,11 @@ Generates a race-week strategy page for F1 Fantasy, synthesized from YouTube tra
 
 ## How it works
 
-1. `src/fetch.py` — finds latest race-week videos on the 5 trusted channels, downloads VTT transcripts via yt-dlp
-2. `src/synthesize.py` — sends transcripts to Claude API, returns structured JSON (template, captains, B-tier, chips, watch items, arc, sources)
-3. `src/render.py` — fetches OpenF1 driver data (photos, team colors), renders `docs/index.html` from the synthesis JSON
-4. `src/main.py` — orchestrates the above, accepts `--race` arg
+1. `src/fetch.py` — finds latest race-week videos on the 7 trusted channels, downloads VTT transcripts via yt-dlp
+2. `src/boxbox.py` — pulls BoxBoxF1Fantasy's ML predictions (JSON endpoints) as an extra structured source
+3. `src/synthesize.py` — sends transcripts + ML source to the Claude API (`MODEL` constant, currently `claude-opus-5-5`) with a structured-output schema, validates the JSON (`validate_strategy`), and retries up to 3 times with the problems fed back. Raises `SynthesisError` if every attempt fails, so a bad response never overwrites `data/strategy.json`
+4. `src/render.py` — fetches OpenF1 driver data (photos, team colors), renders `docs/index.html` from the synthesis JSON
+5. `src/main.py` — orchestrates the above, accepts `--race` arg
 
 **GitHub Actions only renders + deploys** (uses `--render-only`). It does NOT fetch or synthesize, because YouTube blocks the runner IPs for transcript downloads ("Sign in to confirm you're not a bot"). Fetch + synthesize must run locally.
 
@@ -46,6 +47,8 @@ The data only updates when racingpass posts new race stats. Render won't auto-fe
 | ReinFantasy | https://www.youtube.com/@ReinFantasy/videos | Team selection, strategy |
 | FormulaFantasyHub | https://www.youtube.com/@formulafantasyhub/videos | Rob's team selection |
 | F1FantasyPolePosition | https://www.youtube.com/@f1fantasypoleposition/videos | Refresh, transfer targets, team selection |
+| LF1FantasyStrategy | https://www.youtube.com/@LF1FantasyStrategy/videos | Strategy |
+| BoxBoxF1Fantasy | https://www.youtube.com/@BoxBoxF1Fantasy/videos | Picks video; ML predictions also pulled via `src/boxbox.py` |
 
 ## Transcript method
 
@@ -67,10 +70,12 @@ The F1 Fantasy API blocks server-side requests (TLS fingerprinting). Current pri
 
 - GitHub Pages serves from `docs/` on `main` branch
 - GitHub Actions commits updated `docs/index.html` after each run
-- Set `ANTHROPIC_API_KEY` in repo Settings → Secrets → Actions
+- Actions needs no secrets: it only renders. `ANTHROPIC_API_KEY` lives in the local `.env` used by the refresh
+- Local daily refresh: `scripts/refresh.sh`, run by a launchd agent. It `pip install`s `requirements.txt` into `.venv` before each run so SDK bumps land automatically
 
 ## Key facts (update each season)
 
-- Constructor standings 2026: Mercedes 1st, Ferrari 2nd, McLaren 3rd
+- Constructor standings 2026 (as last recorded, not re-verified): Mercedes 1st, Ferrari 2nd, McLaren 3rd. Update after 2027 Round 1
+- 2027 calendar: 24 rounds, 10 sprints (Bahrain, Australia, Japan, Canada, Monaco, Britain, Italy, São Paulo, Qatar, Abu Dhabi). New/returning: Portugal, Turkey. Dropped: Dutch GP, Barcelona
 - Sprint weekends: deadline after FP1 + sprint qualifying only
 - Price mechanics: 3-race rolling average
