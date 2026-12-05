@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from render import render
+from season import SEASON
 
 ARCHIVE_DIR = Path("data/archive")
 DOCS_DIR    = Path("docs")
@@ -112,7 +113,7 @@ def archive_path(season: int, race_name: str) -> Path:
 
 def save(strategy: dict) -> Path:
     """Write strategy to data/archive/{season}-{slug}.json. Returns the path."""
-    season = strategy.get("season") or 2026
+    season = strategy.get("season") or SEASON
     race   = strategy.get("race", "unknown")
     p = archive_path(season, race)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -129,7 +130,7 @@ def list_archive() -> list[dict]:
             s = json.loads(f.read_text())
         except json.JSONDecodeError:
             continue
-        season = s.get("season") or 2026
+        season = s.get("season") or SEASON
         race = s.get("race", f.stem)
         meeting = _match_meeting(race, _openf1_meetings(season))
         # OpenF1's date_start is FP1; race day is ~+2 (or +1 for sprint weekends).

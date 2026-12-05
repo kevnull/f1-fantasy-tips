@@ -15,6 +15,10 @@ import unicodedata
 from pathlib import Path
 from datetime import datetime, timedelta
 
+import sys
+sys.path.insert(0, str(Path(__file__).parent))
+from season import SEASON
+
 CHANNELS = [
     {"name": "ZachGP",               "url": "https://www.youtube.com/@ZachGP22/videos"},
     {"name": "FanAmp",               "url": "https://www.youtube.com/@FanAmp/videos"},
@@ -89,7 +93,7 @@ def score_video(title: str, race_name: str) -> int:
         score += 10
     if any(w in title_lower for w in ["team selection", "final thoughts", "best team", "transfer"]):
         score += 5
-    if any(w in title_lower for w in ["2026", "f1 fantasy", "fantasy f1"]):
+    if any(w in title_lower for w in [str(SEASON), "f1 fantasy", "fantasy f1"]):
         score += 3
     if any(w in title_lower for w in ["tips", "picks", "lineup", "advice", "refresh"]):
         score += 2

@@ -16,6 +16,8 @@ on:
       - "src/render.py"
       - "src/main.py"
       - "src/archive.py"
+      - "src/season.py"
+      - "src/overtakes.py"
       - ".github/workflows/generate.yml"
   workflow_dispatch:
   schedule:

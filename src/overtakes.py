@@ -9,41 +9,15 @@ once a week from CI is enough.
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 URL = "https://racingpass.net/circuits/"
 CACHE = Path("data/cache/overtakes.json")
 
-# Map a strategy/race name (lowercase) → the racingpass circuit name.
-# Strategy names come in like "Miami GP", "Spain", "Netherlands" — match by substring.
-RACE_TO_CIRCUIT = {
-    "bahrain":         "Sakhir",          # 2026 uses standard Bahrain layout, not "Sakhir GP" outer loop
-    "saudi arabia":    "Jeddah",
-    "australia":       "Albert Park",
-    "japan":           "Suzuka",
-    "china":           "Shanghai",
-    "miami":           "Miami",
-    "emilia romagna":  "Imola",
-    "imola":           "Imola",
-    "monaco":          "Monaco",
-    "spain":           "Catalunya",
-    "canada":          "Montreal",
-    "austria":         "Red Bull Ring",
-    "great britain":   "Silverstone",
-    "british":         "Silverstone",
-    "hungary":         "Hungaroring",
-    "belgium":         "Spa Francorchamps",
-    "netherlands":     "Zandvoort",
-    "italy":           "Monza",
-    "azerbaijan":      "Baku",
-    "singapore":       "Marina Bay",
-    "united states":   "Cota",
-    "mexico":          "Mexico City",
-    "brazil":          "Interlagos",
-    "las vegas":       "Las Vegas",
-    "qatar":           "Losail",
-    "abu dhabi":       "Abu Dhabi",
-}
+# Race name → racingpass circuit name comes from season.py (CIRCUITS[...]["overtakes"]).
+sys.path.insert(0, str(Path(__file__).parent))
+from season import find_race, season_circuit_names
 
 
 def _normalize_circuit_name(s: str) -> str:
@@ -106,8 +80,8 @@ def fetch_overtakes() -> list[dict]:
     return parsed
 
 
-def current_calendar_ranking() -> list[dict]:
-    """Filter cached racingpass data to current 2026 calendar circuits, dedup by circuit name
+def current_calendar_ranking(season: int | None = None) -> list[dict]:
+    """Filter cached racingpass data to the given season's calendar circuits (season.py), dedup by circuit name
     keeping the row with the most recent (open-ended) year range, then re-rank 1..N.
 
     Cache must already exist — overtake data only changes a few times per season, so the
@@ -116,7 +90,7 @@ def current_calendar_ranking() -> list[dict]:
         print(f"  [overtakes] No cache at {CACHE}; run `python src/overtakes.py refresh` to populate. Skipping.")
         return []
     raw = json.loads(CACHE.read_text())
-    current_names = set(RACE_TO_CIRCUIT.values())
+    current_names = season_circuit_names(season)
 
     # Group by circuit, keep current-layout row (or first if none flagged)
     by_circuit: dict[str, dict] = {}
@@ -142,17 +116,13 @@ def refresh() -> list[dict]:
     return data
 
 
-def lookup_rank(race_name: str) -> dict | None:
+def lookup_rank(race_name: str, season: int | None = None) -> dict | None:
     """Returns {rank, total, avg, circuit} for the given race name (e.g. 'Miami GP'),
-    or None if the race isn't mappable."""
-    rl = race_name.lower()
-    circuit_name = None
-    for race_key, circuit in RACE_TO_CIRCUIT.items():
-        if race_key in rl:
-            circuit_name = circuit
-            break
+    or None if the race isn't in season.py or racingpass has no row for it."""
+    race = find_race(race_name, season)
+    circuit_name = race and race.get("overtakes")
     if not circuit_name: return None
-    ranking = current_calendar_ranking()
+    ranking = current_calendar_ranking(season)
     for row in ranking:
         if row["circuit"] == circuit_name:
             return {"rank": row["rank"], "total": row["total"],
