@@ -28,10 +28,8 @@ Return ONLY valid JSON matching the schema below, no other text.
 Schema:
 {
   "race": "string — race name e.g. Miami GP",
-  "round": number,
   "season": number,
   "sprint": boolean,
-  "deadline": "string — e.g. May 2",
   "central_unknown": "string — 1-2 sentences on the key uncertainty this week",
   "meta_template": {
     "name": "string — e.g. Antonelli x2 + Mercedes + Ferrari",
