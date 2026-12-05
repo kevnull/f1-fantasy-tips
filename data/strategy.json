@@ -3,27 +3,27 @@
   "round": 25,
   "season": 2026,
   "sprint": false,
-  "deadline": "December 7",
-  "central_unknown": "Red Bull vs McLaren for the second constructor slot: they are tied on 456 real-world championship points and the fantasy outcome hinges on whether Hadjar can avoid the front-wing issues that plagued him in recent races, plus how much overnight Red Bull pace appears after FP2.",
+  "deadline": "December 6",
+  "central_unknown": "Mercedes' true race pace is unclear \u2014 they split aero packages testing 2027 parts in FP1/FP2, with both Antonelli (lock-up) and Russell (understeer) failing to show representative qualifying laps, leaving doubt whether they can challenge McLaren and Red Bull on Sunday.",
   "meta_template": {
-    "name": "Antonelli/Verstappen x2 + Mercedes + Red Bull/McLaren",
+    "name": "Verstappen x2 + Red Bull + McLaren",
     "budget_tiers": [
       {
         "budget": "~130M+",
-        "core": "Antonelli x2 (or Verstappen x2), Mercedes, Red Bull, Hadjar",
-        "fills": "Bortoleto / Lawson / Colapinto at B-tier",
+        "core": "Verstappen (2x), Norris/Antonelli, Red Bull, McLaren",
+        "fills": "Bottas, Hulkenberg or Perez, Bortoleto",
         "optimal": true
       },
       {
-        "budget": "~120-130M",
-        "core": "Antonelli x2, Mercedes, Ferrari, Hadjar",
-        "fills": "Bortoleto / Lawson / Colapinto",
+        "budget": "~120M",
+        "core": "Verstappen (2x), Piastri, Red Bull, McLaren/Mercedes",
+        "fills": "Perez, Albon/Bortoleto, Bottas",
         "optimal": false
       },
       {
-        "budget": "~115-120M",
-        "core": "Antonelli x2, Mercedes, McLaren/Ferrari, Piastri differential",
-        "fills": "Bortoleto / Perez / Gasly",
+        "budget": "~110M",
+        "core": "Verstappen (2x), Piastri, Mercedes, Red Bull",
+        "fills": "Perez, Bortoleto, Bottas/Hulkenberg",
         "optimal": false
       }
     ]
@@ -36,118 +36,111 @@
       "price": "~29.7M",
       "team": "Red Bull",
       "team_colour": "3671C6",
-      "reason": "ML projects 35.7 exp pts (highest of all drivers), ppm 1.65, LOW risk, DNF just 0.1. Strong Abu Dhabi history (won 2025), narrators (ZachGP, FanAmp, PolePosition) all rate him as co-favourite with Antonelli. ML predicts P4\u2192P3 so positions-gained upside exists. ZachGP considers him the best 2x captain heading into the weekend."
-    },
-    {
-      "label": "Primary",
-      "name": "Kimi Antonelli",
-      "acronym": "ANT",
-      "price": "~28.0M",
-      "team": "Mercedes",
-      "team_colour": "27F4D2",
-      "reason": "ML projects 33.4 exp pts, proj 41.9 pts, ppm 1.38, LOW risk, DNF just 0.04 (lowest on the grid). Predicted P1\u2192P1 \u2014 the safest floor on the grid. All four narrators consider him the co-best captain alongside Verstappen. 47 pts in Qatar with the x2 for many managers. If you believe Mercedes stays dominant, Antonelli is the safer ceiling play."
+      "reason": "Unanimous pick across all channels and ML. ML projects 40.2 pts (exp 37.4), ppm 1.65, LOW risk, DNF 0.1, predicted P2\u2192P1. Five wins in last six Abu Dhabi GPs, dominant DoTD record (10+ this season), and topped FP1 without softs. ZachGP: 'If you are not two-timing Verstappen, you're going on a differential.' FanAmp: 'Must-have this weekend.' Pole Position: 'This man loves Abu Dhabi.' No dissent from any source."
     },
     {
       "label": "Differential",
-      "name": "Oscar Piastri",
-      "acronym": "PIA",
-      "price": "~23.1M",
+      "name": "Lando Norris",
+      "acronym": "NOR",
+      "price": "~26.6M",
       "team": "McLaren",
       "team_colour": "FF8000",
-      "reason": "ML projects 23.9 exp pts, ppm 1.59, LOW risk. 93 fantasy points over last two races (best of any driver per FormulaFantasyHub). Won his F2 title at Yas Marina \u2014 knows the track well. Channels note he could be the differential captain for managers chasing mini-league rivals. ML ranks him 4th on expected points but his price makes him high-value."
+      "reason": "ML projects 31.0 pts (exp 25.0), ppm 1.28, MEDIUM risk, DNF 0.13, predicted P1\u2192P2. Topped FP2 by a tenth over Verstappen. FanAmp calls him 'a little bit risky but could give the biggest delta' vs Antonelli if McLaren push hard for P3 in constructors. ZachGP rates him second-best 2x option. ML risk flagged as MEDIUM due to 0.13 DNF probability \u2014 higher than Verstappen's 0.01. Channels favor Norris as the medium-differential captain over Antonelli specifically because Mercedes may not be fully committed to this race."
     }
   ],
   "btier": {
     "buy": [
       {
+        "name": "Valtteri Bottas",
+        "acronym": "BOT",
+        "price": "~3.0M",
+        "team_colour": "52E252",
+        "note": "ZachGP's top cheap pick \u2014 can push into top 10 and has slim DoTD chance if he beats Gasly for constructors. Cheapest viable option to unlock premium A-tier spending."
+      },
+      {
+        "name": "Nico Hulkenberg",
+        "acronym": "HUL",
+        "price": "~5.0M",
+        "team_colour": "52E252",
+        "note": "ZachGP pairs him with Bottas as best cheap duo. Consistent points-scorer. Pole Position notes him in the same FP2 cluster as midfield scorers."
+      },
+      {
+        "name": "Sergio Perez",
+        "acronym": "PER",
+        "price": "~3.0M",
+        "team_colour": "3671C6",
+        "note": "Qualified P21 in practice sims \u2014 massive positions-gained upside. Cheap enough to enable premium core. Multiple channels list him as a budget staple."
+      }
+    ],
+    "consider": [
+      {
+        "name": "Oscar Piastri",
+        "acronym": "PIA",
+        "price": "~23.1M",
+        "team_colour": "FF8000",
+        "note": "ML exp 25.4 pts, proj 29.4, ppm 1.59 \u2014 actually higher expected pts than Norris risk-adjusted. Two straight podiums, 4.9M cheaper than Antonelli. FanAmp: 'If he can keep it close to Kimmy, you can use that extra budget on tier B.' Strong Abu Dhabi history with podium last year."
+      },
+      {
         "name": "Isack Hadjar",
         "acronym": "HAD",
         "price": "~16.9M",
         "team_colour": "6692FF",
-        "note": "ML projects 15.4 exp pts, averaging 14.8 pts/race for the season (per PolePosition). Best B-tier asset all season. Front-wing issues in last two races skewed results down \u2014 if clean, strong upside. Key to picking Red Bull as constructor."
+        "note": "ML exp 15.5 pts, ppm 0.95, MEDIUM risk. Season avg 14.8 pts/race, last 3 avg 16 pts/race. Pole Position's F1 Fantasy Tools projects him at 16.9. Looked sharp P6 in FP2. Decent mid-price option if budget tight."
+      },
+      {
+        "name": "Alex Albon",
+        "acronym": "ALB",
+        "price": "~5.0M",
+        "team_colour": "37BEDD",
+        "note": "Three straight positive-scoring Abu Dhabi results including two double-digit returns. Qualifies low so positions-gained upside. Pole Position highlights him as a sneaky differential."
       },
       {
         "name": "Gabriel Bortoleto",
         "acronym": "BOR",
         "price": "~7.3M",
         "team_colour": "52E252",
-        "note": "10 pts/race over last 3 (per PolePosition). Won F2 title at Yas Marina. Very cheap, frees budget for A-tier core. 8 pts in Qatar from positions gained alone."
-      },
-      {
-        "name": "Liam Lawson",
-        "acronym": "LAW",
-        "price": "~9.8M",
-        "team_colour": "6692FF",
-        "note": "12 pts/race season average. Consistent B-tier performer. Racing Bulls showing good pit-stop form (two sub-2s stops this season). Pairs well if running Racing Bulls constructor in budget builds."
-      }
-    ],
-    "consider": [
-      {
-        "name": "Franco Colapinto",
-        "acronym": "COL",
-        "price": "~7.0M",
-        "team_colour": "B6BABD",
-        "note": "Similar price bracket to Bortoleto. Decent consistency over the season. Worth considering if you need extreme budget savings."
-      },
-      {
-        "name": "Pierre Gasly",
-        "acronym": "GAS",
-        "price": "~12.0M",
-        "team_colour": "0093CC",
-        "note": "Alpine now an A-tier constructor by price. Gasly has been consistent but Abu Dhabi suits overtakers more than Gasly's typical qualifying-dependent style. Consider only if budget-tight."
-      },
-      {
-        "name": "Oscar Piastri",
-        "acronym": "PIA",
-        "price": "~23.1M",
-        "team_colour": "FF8000",
-        "note": "Straddles A/B tier boundary. ML ppm of 1.59 is excellent. If running McLaren constructor, pairing with Piastri in a 4.5A build can be very strong (per ZachGP)."
+        "note": "Last 3 race avg 10 pts. Scored 7 positions-gained points in Qatar. Cheap and improving. Good budget enabler."
       }
     ],
     "avoid": [
-      "Lance Stroll \u2014 back injury, may not race; 15 retirements this season; 3M price offers nothing",
-      "Jack Crawford \u2014 replacement-level if Stroll is out",
-      "Sergio Perez \u2014 low ceiling, ML projects only ~8 exp pts, no upside",
-      "Any Aston Martin or Haas constructor \u2014 not competitive enough to justify"
+      "Lance Stroll \u2014 15 retirements this season, bad back may rule him out, power unit issues in FP2, nearly crashed into Piastri",
+      "Fernando Alonso \u2014 Aston Martin reliability is dire, don't go near them per ZachGP",
+      "Arvid Lindblad \u2014 Suspension issue in FP2, retired early. Three negative scores in last four races. FanAmp flags him as at risk this weekend",
+      "Liam Lawson \u2014 Undisclosed issue forced him to park in FP2. Ride height problems need overnight fix. Both Racing Bulls flagged as risky despite strong season"
     ]
   },
   "chips": [
     {
       "name": "Wildcard",
-      "rec": "use",
-      "reason": "Final race of the season \u2014 if you still have your wildcard, there is literally no reason to save it. Use it to build the optimal team with zero transfer penalties. Multiple narrators (ZachGP, FormulaFantasyHub, PolePosition) explicitly recommend using it now."
+      "rec": "maybe",
+      "reason": "FormulaFantasyHub notes this is the last race \u2014 if you have a wildcard saved, you might as well use it for a 6A experiment or to pivot your entire team without transfer penalties. No future value in saving it. ZachGP and Pole Position don't explicitly recommend it but both acknowledge the differential-chasing nature of the final round makes big team restructures worthwhile."
     },
     {
-      "name": "3x Boost (if available)",
+      "name": "Final Fix",
       "rec": "use",
-      "reason": "Last chance to deploy. All narrators agree: if you have any boost chip remaining, Abu Dhabi is the time. Apply to Verstappen or Antonelli for maximum impact."
-    },
-    {
-      "name": "No Negative",
-      "rec": "use",
-      "reason": "Final race \u2014 use any remaining chips. Yas Marina historically has very few DNFs (only 4 over last 4 seasons per PolePosition), so the chip may not trigger, but there is zero cost to deploying it."
+      "reason": "Last race of the season \u2014 any remaining chips should be deployed. Use after qualifying if any surprise penalties or pace revelations (e.g. Hamilton exhaust penalty) emerge."
     }
   ],
   "watch_items": [
-    "Lance Stroll's fitness \u2014 back issues may force him out; watch for Crawford replacement announcement",
-    "FP1 rookie sessions \u2014 some drivers (e.g., Piastri in 2025) sat out FP1 for rookie obligations; monitor who runs",
-    "Red Bull overnight pace gains \u2014 narrators note Red Bull historically unlocks significant pace between FP2 and qualifying; wait for Saturday data before locking constructor",
-    "McLaren vs Red Bull constructor battle \u2014 tied on 456 championship points; real-world stakes (tens of millions) mean both teams will push hard; Hadjar's reliability is the swing factor",
-    "George Russell vs Lando Norris vs Lewis Hamilton \u2014 P3 in WDC separated by 8 points; potential team orders from Mercedes or McLaren could affect finishing positions",
-    "Ferrari strategy calls \u2014 narrators critical of Ferrari pit-wall decisions in recent races; if they execute cleanly, Leclerc (ML exp 22.0 pts) could sneak a podium",
-    "Tire compounds C3/C4/C5 \u2014 same as 2025; ZachGP and PolePosition both note Red Bull tends to perform well with this allocation"
+    "Lewis Hamilton exhaust replacement \u2014 Sam Collins flagged that the replaced exhaust part is usually the strongest, hinting at deeper issue. Hamilton is at his component limit; a further change means a 5-place grid penalty. Monitor FP3/Parc ferm\u00e9 closely.",
+    "Mercedes aero experimentation \u2014 Fred Vasseur ran older aero with new Macarena engine cover in FP1. Neither Antonelli nor Russell showed representative pace. FP3 will reveal whether Mercedes are genuinely off-pace or sandbagging while testing 2027 parts.",
+    "Racing Bulls double reliability scare \u2014 Lindblad suspension issue and Lawson ride height problem both require significant overnight work. Alan Permane said cars will be ready but both drivers flagged as risk assets.",
+    "Stroll availability \u2014 back issues prompted Qatar withdrawal. May miss Abu Dhabi entirely. Even if he races, avoid him in fantasy.",
+    "McLaren P3 constructors motivation \u2014 McLaren are pushing hard for P3 in the Constructors' Championship, which could mean they race more aggressively than Mercedes who have already secured titles.",
+    "Piastri track limits \u2014 his FP2 soft lap was deleted for track limits; true pace was likely P3-P4, which aligns with ML projection of quali P3 \u2192 finish P3.",
+    "FP3 constructor pace convergence \u2014 multiple channels say FP3 will be decisive for the Red Bull vs McLaren vs Mercedes constructor call. Wait until after FP3 if possible before locking constructors."
   ],
-  "arc": "Abu Dhabi is the final race of the 2026 season, so this is a 'spend everything' weekend \u2014 all remaining chips, wildcards, and risk tolerance should be deployed. The McLaren vs Red Bull constructor battle (tied on 456 points) will carry massive financial implications for the teams but also creates a fascinating fantasy decision that could swing 20+ points either way. Mercedes remain the locked-in top constructor per both ML (70.9 exp pts, value 2.09) and all narrators, with the second slot being the defining call. For 2027 planning, Racing Bulls' pit-stop consistency and Bortoleto's emergence at Audi suggest early-season B-tier targets. Managers finishing strong here set the tone for draft strategies when the game resets.",
+  "arc": "Abu Dhabi is the season finale \u2014 there is no 'next race' to set up, making this purely about maximizing final standings. However, for 2027 planning: Mercedes' 2027 aero testing this weekend signals they may start strong next season; Racing Bulls' consistent season despite late reliability wobbles makes them a strong early-2027 B-tier constructor pick (ZachGP and Pole Position both note this); and driver prices will reset, so note which drivers like Hadjar and Bortoleto have been outperforming their price tier all season. The key lesson from 2026's endgame is that chasing differentials in the final race is viable \u2014 the meta has converged so heavily on Verstappen + Mercedes that any deviation (Norris 2x, McLaren + Red Bull constructors, Piastri over Antonelli) can create meaningful rank movement if it hits.",
   "sources": [
     {
       "channel": "ZachGP",
-      "title": "BEST TEAMS FOR F1 FANTASY - ABU DHABI 2026",
-      "url": "https://www.youtube.com/watch?v=Zp4ZoYDm0yU"
+      "title": "F1 FANTASY POST FP2 FINAL THOUGHTS - ABU DHABI 2026",
+      "url": "https://www.youtube.com/watch?v=flvmyODGc-E"
     },
     {
       "channel": "FanAmp",
-      "title": "Red Bull or McLaren? The Final Call You'll Make \ud83c\udfaf | Abu Dhabi GP Best Lineups | F1 Fantasy",
-      "url": "https://www.youtube.com/watch?v=xDP717SaSmE"
+      "title": "Is Norris the Risk That Wins Your Season? \ud83d\udfe0 | Abu Dhabi GP Final Thoughts | F1 Fantasy",
+      "url": "https://www.youtube.com/watch?v=ooBQPWS3HIg"
     },
     {
       "channel": "FormulaFantasyHub",
@@ -156,8 +149,13 @@
     },
     {
       "channel": "F1FantasyPolePosition",
-      "title": "\ud83c\udde6\ud83c\uddea MY F1 FANTASY ABU DHABI GP TEAM SELECTION | F1 Fantasy 2026 Tips, Picks, & Strategy \ud83c\udde6\ud83c\uddea",
+      "title": "\ud83c\udde6\ud83c\uddea TOP 500 FINISH??? | ABU DHABI GP TEAM SELECTION | F1 Fantasy 2026 Tips, Picks, & Strategy \ud83c\udde6\ud83c\uddea",
       "url": "https://www.youtube.com/watch?v=5U5CDboOjhg"
+    },
+    {
+      "channel": "F1FantasyPolePosition",
+      "title": "\ud83d\udc40 F1 FANTASY ABU DHABI GP PRACTICE REACTIONS | F1 Fantasy 2026 Tips, Picks, & Strategy \ud83d\udc40",
+      "url": "https://www.youtube.com/watch?v=RuYsNeEy9Ag"
     },
     {
       "channel": "BoxBoxF1Fantasy-ML",
@@ -165,5 +163,5 @@
       "url": "https://boxboxf1fantasy.com/picks/abu-dhabi-gp-2026/"
     }
   ],
-  "_source_hash": "b99cfc6095b5028a19116b9e3d95c167d5f7bd7f4ed24db79a53f14357e30a5e"
+  "_source_hash": "f3080dfea902881db31263355fb92a14c54343907ca6b83bb667958cea05010a"
 }
